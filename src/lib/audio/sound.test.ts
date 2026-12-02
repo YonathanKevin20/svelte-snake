@@ -1,61 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EFFECTS } from './effects';
-import { createSoundPlayer, type AudioContextLike } from './sound';
-
-interface Recorded {
-	frequency: number;
-	type: string;
-	start: number;
-	stop: number;
-}
-
-function fakeContext(state = 'running') {
-	const oscillators: Recorded[] = [];
-	const ctx = {
-		currentTime: 2,
-		destination: {},
-		state,
-		resumeCalls: 0,
-		resume() {
-			this.resumeCalls++;
-			this.state = 'running';
-			return Promise.resolve();
-		},
-		createGain() {
-			return {
-				gain: { setValueAtTime: () => undefined, linearRampToValueAtTime: () => undefined },
-				connect: () => undefined,
-				disconnect: () => undefined
-			};
-		},
-		createOscillator() {
-			const record: Recorded = { frequency: 0, type: '', start: -1, stop: -1 };
-			oscillators.push(record);
-			return {
-				set type(value: string) {
-					record.type = value;
-				},
-				get type() {
-					return record.type;
-				},
-				frequency: {
-					set value(v: number) {
-						record.frequency = v;
-					},
-					get value() {
-						return record.frequency;
-					}
-				},
-				connect: () => undefined,
-				disconnect: () => undefined,
-				start: (when: number) => void (record.start = when),
-				stop: (when: number) => void (record.stop = when),
-				onended: null
-			};
-		}
-	};
-	return { ctx: ctx as AudioContextLike & { resumeCalls: number }, oscillators };
-}
+import { fakeContext } from './fake-context';
+import { createSoundPlayer } from './sound';
 
 describe('createSoundPlayer', () => {
 	it('creates no audio context until sound is first needed', () => {

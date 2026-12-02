@@ -42,8 +42,13 @@ describe('high score storage', () => {
 describe('settings storage', () => {
 	it('round-trips settings', () => {
 		const storage = fakeStorage();
-		saveSettings({ speed: 'fast', wrap: true, sound: false }, storage);
-		expect(loadSettings(storage)).toEqual({ speed: 'fast', wrap: true, sound: false });
+		saveSettings({ speed: 'fast', wrap: true, sound: false, music: false }, storage);
+		expect(loadSettings(storage)).toEqual({
+			speed: 'fast',
+			wrap: true,
+			sound: false,
+			music: false
+		});
 	});
 
 	it('returns the defaults when nothing is stored', () => {
@@ -52,7 +57,7 @@ describe('settings storage', () => {
 
 	it('loads settings saved before sound existed', () => {
 		const storage = fakeStorage({ 'svelte-snake:v1:settings': '{"speed":"slow","wrap":true}' });
-		expect(loadSettings(storage)).toEqual({ speed: 'slow', wrap: true, sound: true });
+		expect(loadSettings(storage)).toEqual({ speed: 'slow', wrap: true, sound: true, music: true });
 	});
 
 	it('survives corrupt or hostile stored data', () => {

@@ -53,6 +53,14 @@ test.describe('automated audit (axe, WCAG 2.2 AA)', () => {
 		expect(await violations(page)).toEqual([]);
 	});
 
+	test('settings dialog with sound off (the music option is disabled)', async ({ page }) => {
+		await page.keyboard.press('m');
+		await page.getByRole('button', { name: 'Menu' }).click();
+		await expect(dialog(page)).toBeVisible();
+		await expect(dialog(page).getByRole('checkbox', { name: 'Menu music' })).toBeDisabled();
+		expect(await violations(page)).toEqual([]);
+	});
+
 	test('muted', async ({ page }) => {
 		await page.keyboard.press('m');
 		await expect(page.locator('.hud').getByText('Mute')).toBeVisible();
@@ -98,7 +106,7 @@ test.describe('keyboard', () => {
 });
 
 test.describe('screen readers', () => {
-	const status = (page: Page) => page.locator('.sr-only[role="status"]');
+	const status = (page: Page) => page.locator('main > .sr-only[role="status"]');
 
 	test('has one level-one heading and named landmarks', async ({ page }) => {
 		await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);

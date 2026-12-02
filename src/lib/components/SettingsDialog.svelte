@@ -6,19 +6,37 @@
 	let {
 		settings,
 		wrapPending,
-		onchange
+		onchange,
+		onopenchange
 	}: {
 		settings: Settings;
 		/** True when the wall setting differs from the game in progress. */
 		wrapPending: boolean;
 		onchange: (patch: Partial<Settings>) => void;
+		/** Called when the dialog opens or closes. The page uses it to play the menu music. */
+		onopenchange?: (open: boolean) => void;
 	} = $props();
 
 	let dialog: HTMLDialogElement;
 
+	// The page behind a modal dialog is inert, so its live region is not announced while this is
+	// open. M can still toggle sound in here, so the dialog keeps its own.
+	let soundNotice = $state('');
+	let lastSound: boolean | undefined;
+	$effect(() => {
+		const sound = settings.sound;
+		const previous = lastSound;
+		lastSound = sound;
+		// Say nothing for the first value, only for changes after it.
+		if (previous !== undefined && previous !== sound)
+			soundNotice = sound ? 'Sound on' : 'Sound off';
+	});
+
 	/** Opens the dialog modally: the page behind is inert and focus is trapped inside. */
 	export function show(): void {
-		if (!dialog.open) dialog.showModal();
+		if (dialog.open) return;
+		dialog.showModal();
+		onopenchange?.(true);
 	}
 
 	/**
@@ -38,6 +56,7 @@
 <dialog
 	bind:this={dialog}
 	aria-labelledby="settings-title"
+	onclose={() => onopenchange?.(false)}
 	onclick={(event) => event.target === dialog && dialog.close()}
 >
 	<div class="panel">
@@ -91,17 +110,31 @@
 					checked={settings.sound}
 					onchange={(event) => onchange({ sound: event.currentTarget.checked })}
 				/>
-				<span>Sound effects</span>
+				<span>Sound</span>
 			</label>
-			<p class="help">Press M at any time to mute or unmute.</p>
+			<label class="toggle">
+				<input
+					type="checkbox"
+					checked={settings.music}
+					disabled={!settings.sound}
+					onchange={(event) => onchange({ music: event.currentTarget.checked })}
+				/>
+				<span>Menu music</span>
+			</label>
+			<p class="help">
+				Press M at any time to mute or unmute everything. The music plays on the Ready screen and
+				while this menu is open.
+			</p>
 		</fieldset>
 
 		<p class="help credits">
 			Pixel font: Press Start 2P, under the SIL Open Font License.
-			<a href={asset('third-party-licenses.txt')} target="_blank" rel="noopener"
-				>Licenses<span class="sr-only"> (opens in a new tab)</span></a
-			>
+			<a href={asset('third-party-licenses.txt')} target="_blank" rel="noopener">
+				Licenses<span class="sr-only"> (opens in a new tab)</span>
+			</a>
 		</p>
+
+		<p class="sr-only" role="status">{soundNotice}</p>
 
 		<form method="dialog">
 			<button type="submit" class="close">Close</button>
@@ -242,5 +275,10 @@
 		.close {
 			border-color: ButtonText;
 		}
+	}
+
+	.toggle:has(input:disabled) {
+		cursor: default;
+		opacity: 0.55;
 	}
 </style>

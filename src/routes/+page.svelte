@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { createMusicPlayer } from '#lib/audio/music.js';
 	import { createSoundPlayer } from '#lib/audio/sound.js';
 	import Board from '#lib/components/Board.svelte';
 	import Hud from '#lib/components/Hud.svelte';
@@ -14,6 +15,7 @@
 
 	const game = new Game();
 	const sound = createSoundPlayer();
+	const music = createMusicPlayer(() => sound.context());
 	game.onevent = (event) => {
 		// Resuming sounds the same as starting.
 		sound.play(event === 'resume' ? 'start' : event);
@@ -41,6 +43,38 @@
 		sound.enabled = game.settings.sound;
 	});
 
+	// The menu music plays on the Ready screen and while the menu is open, when the tab is visible
+	// and both Sound and Menu music are on. Browsers only allow audio after the player has
+	// interacted with the page, so nothing plays before the first key press or tap.
+	let menuOpen = $state(false);
+	let tabHidden = $state(false);
+	let audioUnlocked = $state(false);
+
+	function unlockAudio() {
+		sound.unlock();
+		audioUnlocked = true;
+	}
+
+	// Derived, so the effect below only re-runs when the answer changes, not on every dependency.
+	const wantMusic = $derived(
+		audioUnlocked &&
+			!tabHidden &&
+			game.settings.sound &&
+			game.settings.music &&
+			(menuOpen || game.status === 'idle')
+	);
+
+	/** Starting waits a moment, so tapping Start right away never produces a blip of music. */
+	const MUSIC_START_DELAY_MS = 350;
+	$effect(() => {
+		if (!wantMusic) {
+			music.setPlaying(false);
+			return;
+		}
+		const timer = setTimeout(() => music.setPlaying(true), MUSIC_START_DELAY_MS);
+		return () => clearTimeout(timer);
+	});
+
 	let settingsDialog: SettingsDialog;
 
 	/** Opening the menu pauses a running game; closing it leaves the game paused. */
@@ -55,6 +89,7 @@
 	onMount(() => {
 		game.hydrate();
 		ready = true;
+		return () => music.setPlaying(false);
 	});
 
 	// The loop only exists while the game is running; the effect restarts it on status changes.
@@ -70,9 +105,14 @@
 
 	function onKeydown(event: KeyboardEvent) {
 		// Audio may only start after a user gesture, so the first key press unlocks it.
-		sound.unlock();
+		unlockAudio();
 		// While the dialog is open, keys belong to it (radio arrows, Escape to close).
-		if (settingsDialog.isOpen()) return;
+		if (settingsDialog.isOpen()) {
+			// M still mutes in here, because the menu music plays here.
+			const action = keyToAction(event.key);
+			if (action?.type === 'mute' && !event.repeat) toggleSound();
+			return;
+		}
 		if (event.metaKey || event.ctrlKey || event.altKey) return;
 		const action = keyToAction(event.key);
 		if (!action) return;
@@ -104,8 +144,13 @@
 	<meta name="theme-color" content="#111a24" />
 </svelte:head>
 
-<svelte:window onkeydown={onKeydown} onpointerup={() => sound.unlock()} />
-<svelte:document onvisibilitychange={() => document.hidden && game.pauseIfRunning()} />
+<svelte:window onkeydown={onKeydown} onpointerup={unlockAudio} />
+<svelte:document
+	onvisibilitychange={() => {
+		tabHidden = document.hidden;
+		if (document.hidden) game.pauseIfRunning();
+	}}
+/>
 
 <main data-ready={ready}>
 	<PhoneFrame>
@@ -143,6 +188,7 @@
 		settings={game.settings}
 		wrapPending={game.wrapPending}
 		onchange={(patch) => game.updateSettings(patch)}
+		onopenchange={(open) => (menuOpen = open)}
 	/>
 	<p class="sr-only" role="status">{announcement}</p>
 </main>

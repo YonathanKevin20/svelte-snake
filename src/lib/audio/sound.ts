@@ -4,11 +4,29 @@ import { EFFECTS, type SoundEffect } from './effects';
 export interface AudioContextLike {
 	readonly currentTime: number;
 	readonly destination: unknown;
+	readonly sampleRate: number;
 	readonly state: string;
 	resume(): Promise<void>;
 	createOscillator(): {
 		type: string;
-		frequency: { value: number };
+		frequency: {
+			value: number;
+			setValueAtTime(value: number, when: number): unknown;
+			linearRampToValueAtTime(value: number, when: number): unknown;
+		};
+		connect(destination: unknown): unknown;
+		disconnect(): void;
+		start(when: number): void;
+		stop(when: number): void;
+		onended: ((event: Event) => void) | null;
+	};
+	createBuffer(
+		channels: number,
+		length: number,
+		sampleRate: number
+	): { getChannelData(channel: number): Float32Array };
+	createBufferSource(): {
+		buffer: unknown;
 		connect(destination: unknown): unknown;
 		disconnect(): void;
 		start(when: number): void;
@@ -29,6 +47,11 @@ export interface SoundPlayer {
 	/** When false, `play` does nothing and no audio context is ever created. */
 	enabled: boolean;
 	play(effect: SoundEffect): void;
+	/**
+	 * The shared audio context (created and woken on first use), or `null` when Web Audio is
+	 * unavailable. Music uses this so the page only ever has one context.
+	 */
+	context(): AudioContextLike | null;
 	/**
 	 * Creates and resumes the audio context. Call it from a user gesture (a key press or a
 	 * tap): browsers only allow audio to start after one, and iOS Safari is strict about it.
@@ -76,6 +99,12 @@ export function createSoundPlayer(
 		unlock() {
 			const ctx = getContext();
 			if (ctx) wake(ctx);
+		},
+
+		context() {
+			const ctx = getContext();
+			if (ctx) wake(ctx);
+			return ctx;
 		},
 
 		play(effect) {

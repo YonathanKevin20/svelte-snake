@@ -128,7 +128,7 @@ describe('Game', () => {
 		it('ignores invalid values', () => {
 			const game = new Game();
 			game.updateSettings({ speed: 'warp' as never, wrap: 'yes' as never });
-			expect(game.settings).toEqual({ speed: 'normal', wrap: false, sound: true });
+			expect(game.settings).toEqual({ speed: 'normal', wrap: false, sound: true, music: true });
 		});
 
 		it('plays on across the wall with wrap on', () => {
