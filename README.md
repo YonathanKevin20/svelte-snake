@@ -1,13 +1,17 @@
 # svelte-snake
 
 <p align="center">
+  <a href="https://github.com/YonathanKevin20/svelte-snake/actions/workflows/ci.yml"><img src="https://github.com/YonathanKevin20/svelte-snake/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="https://github.com/YonathanKevin20/svelte-snake/actions/workflows/deploy.yml"><img src="https://github.com/YonathanKevin20/svelte-snake/actions/workflows/deploy.yml/badge.svg?branch=main" alt="Deploy status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
+</p>
+
+<p align="center">
   <img src="docs/demo.gif" width="320" alt="Gameplay: the snake steers toward the food and eats it, the score climbing from 0 to 5, shown on a retro feature-phone with an on-screen keypad.">
 </p>
 
 <p align="center">
-  <a href="https://github.com/YonathanKevin20/svelte-snake/actions/workflows/ci.yml"><img src="https://github.com/YonathanKevin20/svelte-snake/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
-  &nbsp;
-  <strong><a href="https://yonathankevin20.github.io/svelte-snake/">Play it live</a></strong>
+  <strong><a href="https://yonathankevin20.github.io/svelte-snake/">Play it live &rarr;</a></strong>
 </p>
 
 A retro, feature-phone style Snake game that runs in the browser: dark pixels on a pale LCD, ghost pixels for unlit cells, a pixel font and an on-screen keypad. Built with Svelte 5 and SvelteKit.
