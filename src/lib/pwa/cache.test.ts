@@ -22,9 +22,10 @@ describe('obsoleteCaches', () => {
 });
 
 describe('isPrecachable', () => {
-	it('skips hosting files', () => {
+	it('skips hosting files and the link-preview image', () => {
 		expect(isPrecachable('/.nojekyll')).toBe(false);
 		expect(isPrecachable('robots.txt')).toBe(false);
+		expect(isPrecachable('/social-preview.png')).toBe(false);
 	});
 
 	it('keeps everything the app needs', () => {

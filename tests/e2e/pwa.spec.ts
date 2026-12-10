@@ -84,8 +84,9 @@ test.describe('offline', () => {
 		expect(
 			cached.files.some((path) => path.includes('/_app/immutable/') && path.endsWith('.js'))
 		).toBe(true);
-		// Hosting files are not worth caching.
+		// Hosting files and the link-preview image are not worth caching.
 		expect(cached.files.some((path) => path.endsWith('robots.txt'))).toBe(false);
+		expect(cached.files.some((path) => path.endsWith('social-preview.png'))).toBe(false);
 	});
 
 	test('the game still loads and plays with no network', async ({ page, context }) => {

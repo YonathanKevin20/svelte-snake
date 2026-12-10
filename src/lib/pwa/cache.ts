@@ -23,8 +23,9 @@ export function withBase(home: string, path: string): string {
 	return `${home.replace(/\/+$/, '')}/${path.replace(/^\/+/, '')}`;
 }
 
-/** Files in `static/` that the offline app does not need. */
+/** Files in `static/` that the offline app does not need: hosting files and the link-preview image. */
+const NOT_PRECACHED = new Set(['.nojekyll', 'robots.txt', 'social-preview.png']);
+
 export function isPrecachable(path: string): boolean {
-	const name = path.split('/').pop() ?? '';
-	return name !== '.nojekyll' && name !== 'robots.txt';
+	return !NOT_PRECACHED.has(path.split('/').pop() ?? '');
 }

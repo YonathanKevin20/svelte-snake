@@ -113,6 +113,7 @@ src/
     input/         keyboard.ts (key -> action mapping), swipe.ts (swipe attachment + detectSwipe)
     settings/      settings.ts (Settings type, defaults, parseSettings, configFor)
     pwa/           cache.ts (pure cache-name and precache helpers)
+    site.ts        the deployed URL, title, description and link-preview image facts
     storage/       storage.ts (versioned high score and settings)
     styles/        theme.css (LCD palette tokens)
   routes/
@@ -126,7 +127,8 @@ scripts/
 docs/
   demo.gif            the README animation; keep it out of static/ so it is not precached
 static/
-  .nojekyll, manifest.webmanifest, icon-192/512/maskable-512.png, apple-touch-icon.png
+  .nojekyll, manifest.webmanifest, icon-192/512/maskable-512.png, apple-touch-icon.png,
+  social-preview.png (the link-preview image)
 tests/
   e2e/             Playwright specs (desktop and Pixel 7 projects)
 .github/
@@ -207,6 +209,16 @@ An original 8-bar chiptune loop in A minor (132 BPM), played on the Ready screen
 - The dialog is a native `<dialog>` opened with `showModal()` (focus trap, inert background, Escape to close). Opening it pauses a running game; closing it leaves the game paused. The global keydown handler returns early while it is open (it asks the element via `isOpen()`), except for `M`, which must still mute because the menu music plays there; otherwise arrow keys would steer or start a game behind it. Do not mirror the open state into a variable from the `close` event: that event fires after the dialog has already closed, so a key pressed in between is misread (this caused a rare, real test failure).
 - The Menu key uses a plain `click`, not `pointerdown` like the other keys: opening a modal on pointerdown would let the same gesture's click land on the backdrop and close it again.
 - There is a single high score across all settings. Per-mode scores would be a reasonable follow-up.
+
+### Link previews (Open Graph)
+
+When the site's link is pasted into Threads, LinkedIn, Slack, X and similar, they show a card built from `<meta>` tags in the page.
+
+- **Where:** the `og:*` and `twitter:*` tags and the canonical link are in `src/routes/+layout.svelte`; the values are in `src/lib/site.ts` (`SITE_URL`, `SITE_TITLE`, `SITE_DESCRIPTION`, `SOCIAL_IMAGE`). The page `<title>` and description use the same constants, so they cannot drift apart.
+- **Absolute URLs:** unlike everything else here, these URLs must be absolute, because the crawler is not on the page. `SITE_URL` is therefore hardcoded (currently `https://yonathankevin20.github.io/svelte-snake`). If the repository is renamed or moved, change it there and in the README links. Do not build it from the base path.
+- **The image:** `static/social-preview.png`, 1280 by 640, made from a real game frame (the "dark split" design). Replace it by hand when the look changes and keep the 2:1 shape and under 1 MB. It is excluded from the service worker's precache (`NOT_PRECACHED` in `lib/pwa/cache.ts`), because only crawlers need it and every visitor would otherwise download it. GitHub's own repository "Social preview" (Settings) is a separate upload of the same picture.
+- **Tests:** `social.spec.ts` parses the raw prerendered HTML, as a crawler without JavaScript would, and checks the tags, absolute URLs, and that the image is served at 1280 by 640. `pwa.spec.ts` checks the image is not cached offline.
+- **After a deploy:** platforms cache previews. To refresh one, run the URL through LinkedIn's Post Inspector (it only affects new posts, not ones already published) or Meta's Sharing Debugger (Threads is a Meta product); append a throwaway query such as `?v=2` for platforms without a tool.
 
 ### Accessibility (required, not optional)
 

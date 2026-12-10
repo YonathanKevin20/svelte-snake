@@ -11,6 +11,7 @@
 	import { startLoop } from '#lib/game/loop.js';
 	import { describeEvent, shouldAnnounce } from '#lib/game/events.js';
 	import { keyToAction } from '#lib/input/keyboard.js';
+	import { SITE_DESCRIPTION, SITE_TITLE } from '#lib/site.js';
 	import { swipe } from '#lib/input/swipe.js';
 
 	const game = new Game();
@@ -139,8 +140,8 @@
 </script>
 
 <svelte:head>
-	<title>Svelte Snake</title>
-	<meta name="description" content="A retro, feature-phone style Snake game built with Svelte." />
+	<title>{SITE_TITLE}</title>
+	<meta name="description" content={SITE_DESCRIPTION} />
 	<meta name="theme-color" content="#111a24" />
 </svelte:head>
 
