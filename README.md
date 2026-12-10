@@ -140,6 +140,8 @@ Before opening a pull request, run `pnpm check && pnpm lint && pnpm test && pnpm
 
 ## License and credits
 
+**Built with AI assistance.** This project was developed together with Claude Sonnet 5.5 (by Anthropic), used on the free plan.
+
 [MIT](LICENSE) for the code.
 
 The sound effects and the menu music were written for this project and are covered by the same MIT license.
