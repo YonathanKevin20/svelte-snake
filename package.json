@@ -44,7 +44,7 @@
 		"vitest": "^5.1.2"
 	},
 	"dependencies": {
-		"@fontsource/press-start-2p": "^5.3.1"
+		"@fontsource/press-start-2p": "^6.0.0"
 	},
 	"packageManager": "pnpm@12.28.0",
 	"engines": {
