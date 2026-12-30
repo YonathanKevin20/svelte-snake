@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       '@fontsource/press-start-2p':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.0
+        version: 6.0.0
     devDependencies:
       '@axe-core/playwright':
         specifier: ^4.14.1
@@ -300,8 +300,8 @@ packages:
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
-  '@fontsource/press-start-2p@5.3.1':
-    resolution: {integrity: sha512-dyMnUtvCuQsIDrPk77UkTeqzw2YO+7wsmOJcxaGlf3s1WQ6WDXqVO3SBpkBfZZLvUtegLAKkbRoMyUZK7g+OSA==}
+  '@fontsource/press-start-2p@6.0.0':
+    resolution: {integrity: sha512-4xZ+lrIyzPSVJQgDDFPBzlDjkdw97XZfw/lEYdX3CXbNYcntlcApcTdNbGLvWa6FPP5EywfxIKR5SxoD40KV+w==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -1368,7 +1368,7 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@fontsource/press-start-2p@5.3.1': {}
+  '@fontsource/press-start-2p@6.0.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
